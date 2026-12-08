@@ -68,6 +68,17 @@ The APK is written to `app/build/outputs/apk/release/app-release.apk`. The relea
 
 Adapted from the [i3 logo](https://github.com/i3/i3/blob/next/logo.svg) by steckdenis, with contributions by yellowiscool and farvardin, licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Changes: white version on a black background. The adapted icons are shared under the same license.
 
+## Screenshots
+
+![I3 Launcher](screenshots/i3-launcher-icon.png)
+
+![Default interface](screenshots/default.png)
+
+![Dark interface](screenshots/ui-dark.png)
+
+![Light interface](screenshots/ui-light.png)
+
+
 ## License
 
 MIT, as the original project: see [LICENSE](LICENSE). Other components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
