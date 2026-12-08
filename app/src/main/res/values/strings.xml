@@ -1,0 +1,163 @@
+<resources>
+
+    <!-- various text -->
+    <string name="app_name">I3 Launcher</string>
+    <string name="start_notification">I3 Launcher started</string>
+
+    <!-- weather -->
+
+    <!-- shortcuts -->
+
+    <!-- reload message -->
+
+
+    <!-- notifications menu -->
+
+    <!-- regex -->
+
+    <!-- theme -->
+
+    <!-- files -->
+
+    <!-- notifications -->
+    <string name="notification_reader">I3 Launcher notification reader</string>
+    <string name="no_notification_access">Unfortunately t-ui can\'t redirect you to the \"Notification access\" page of your system settings</string>
+    <string name="notification_low_api">Notifications are supported on Android 4.3+ only. Use \'config -set show_notifications false\' to disable this message</string>
+
+    <!-- helps texts -->
+    <string name="permissions_toast">You have to grant Storage permission</string>
+
+    <!-- tui folder not found -->
+    <string name="tuinotfound_app">Your apps preferences couldn\'t be loaded because your \"t-ui\" folder is not readable at the moment (you should try to use the command \"restart\")</string>
+    <string name="tuinotfound_rss">Your rss preferences couldn\'t be loaded because your \"t-ui\" folder is not readable at the moment (you should try to use the command \"restart\")</string>
+    <string name="tuinotfound_notifications">Your notifications preferences couldn\'t be loaded because your \"t-ui\" folder is not readable at the moment (you should try to use the command \"restart\")</string>
+    <string name="tuinotfound_xmlprefs">Your xml preferences couldn\'t be loaded because your \"t-ui\" folder is not readable at the moment (you should try to use the command \"restart\")</string>
+
+    <!-- hints -->
+
+
+    <!-- apps -->
+    <string name="output_appnotfound">Application not found</string>
+
+    <!-- pending operation -->
+    <string name="restarting">t-ui will be closed in some seconds. Click the home button to restart it</string>
+
+    <!-- various errors -->
+    <string name="output_nopermissions">You didn\'t grant the permission</string>
+    <string name="output_waitingpermission">Waiting permission</string>
+    <string name="invalid_integer">Invalid integer</string>
+    <string name="output_xmlproblem1">There was an XML problem with your file</string>
+    <string name="output_xmlproblem2">, t-ui will use default values.\nFix or delete the file to recover your options</string>
+    <string name="output_invalidcolor">Invalid color</string>
+    <string name="output_groupnotfound">Group not found</string>
+    <string name="output_groupexists">This group already exists</string>
+    <string name="output_groupspace">Spaces are not allowed inside group names</string>
+    <string name="output_notification_error">The notification service couldn\'t be started:</string>
+
+    <!-- note -->
+
+    <!-- id -->
+
+    <!-- rss -->
+
+    <!-- alias -->
+    <string name="output_notaddingalias1">The name of your alias:</string>
+    <string name="output_notaddingalias2">is equal to its value. This may lead to bad behaviors, so it has been excluded. You should edit the name to use it</string>
+    <string name="output_notaddingalias3">is equal to the part of its value before the first space (i.e. aliasName=play ; aliasValue = play store). This may lead to crashes and freezes, so it has been excluded. You should edit the name to use it</string>
+
+    <!-- tuixt -->
+
+    <!-- phone -->
+
+    <!-- music -->
+
+    <!-- command/args -->
+    <string name="output_commandnotfound">Command not found.\nTry to use \"$ help\" or \"$ tutorial\"</string>
+    <string name="output_invalid_param">Invalid option:</string>
+
+    <!-- flash -->
+
+    <!-- status -->
+    <string name="battery_label">Battery:</string>
+    <string name="mobile_data_label">Mobile data:</string>
+    <string name="wifi_label">WiFi:</string>
+    <string name="bluetooth_label">Bluetooth:</string>
+
+    <!-- contacts -->
+
+    <string name="help_apps">-ls -> list your apps
+        \n-lsh -> list your hidden apps
+        \n-show [appName] -> re-show an hidden app
+        \n-hide [appName] -> hide an app
+        \n-l [appName] -> show details about an app
+        \n-ps [appName] -> show Google Play Store page for an app
+        \n-st [appName] -> show Settings details for an app
+        \n-default_app [index] [appName or most_used or null] -> set the default_app at the specified index
+        \n-frc [appName] -> force I3 Launcher to launch an app
+        \n-file -> open apps.xml
+        \n-reset [appName] -> reset the \"launched_times\" value of the given app to 0
+        \n-mkgp [groupName] -> create a new group with the given name
+        \n-rmgp [groupName] -> delete the group with the given name
+        \n-gp_bg_color [groupName] [color] -> set the background color for the given group
+        \n-gp_fore_color [groupName] [color] -> set the text color for the given group
+        \n-addtogp [groupName] [appName] -> add the given app to the given group
+        \n-rmfromgp [groupName] [appName] -> remove the given app from the given group
+        \n-lsgp [OPTIONAL: groupName] -> list your groups, or list the content of the given group
+        \n-tutorial -> open the tutorial page on GitHub
+    </string>
+    <string name="help_clear">Clear the screen</string>
+    <string name="help_help">Print the available commands, or info about a command
+        \n\nUsage:
+        \n$ help [command]
+    </string>
+    <string name="help_restart">Restart t-ui and load modified values</string>
+    <string name="help_search">-gg [search this...] -> Google Search
+        \n-ps [search this...] -> Google Play Store
+        \n-u [URL] -> open the URL
+        \n-yt [search this...] -> YouTube
+        \n-dd [search this...] -> DuckDuck Go
+    </string>
+    <string name="help_status">Get info about battery charge, wifi status, mobile data and bluetooth</string>
+    <string name="help_time">Print the current time with the given format
+        \n\nUsage:
+        \n$ time [index] (index means the index of the desired time_format</string>
+    <string name="help_i3">Ask Android to make I3 Launcher the default launcher. If the first window is dismissed or does not appear, the Home app chooser is opened: pick I3 Launcher and tap Always</string>
+    <string name="help_wallpaper">Show or hide your system wallpaper behind I3 Launcher
+
+Usage:
+$ wallpaper on
+$ wallpaper off</string>
+    <string name="help_ui">Choose the color of the interface. light (default): white and gray elements. dark: black and dark gray elements, for bright backgrounds\n\nUsage:\n$ ui -light\n$ ui -dark</string>
+    <string name="help_opacity">Add a shade between the background and the interface, from 0.0 to 2.0. Below 1 gets darker (0 is solid black), 1 has no shade (default), above 1 gets lighter (2 is solid white)\n\nUsage:\n$ opacity 0.7\n$ opacity 1.25\n$ opacity 1</string>
+    <string name="help_notifications">Shortcut to the Android screen where you allow I3 Launcher to read, reply to and control notifications. If the switch is blocked, open the app info of I3 Launcher and choose Allow restricted settings first\n\nUsage:\n$ notifications</string>
+    <string name="help_uninstall">Uninstall an application
+        \n\nUsage:
+        \n$ uninstall [appName]
+    </string>
+    <string name="help_translate">Open Google Translate in the default browser</string>
+    <string name="help_vibrate">Make your device vibrate.
+        \n\nUsage:
+        \n$ vibrate [milliseconds]
+        \n$ vibrate [pattern: wait, vibrate, wait, vibrate, wait, ...]
+        \n\nExample:
+        \n$ vibrate 300
+        \n$ vibrate 0,300,500,300</string>
+    <string name="help_volume">-set [stream] [volume: 0-100] -> set the volume for the selected stream
+        \n-profile [mode] -> set the profile mode
+        \n-get [stream] -> get info about the selected stream
+        \n\nstream:
+        \n\t* voice call -> 0
+        \n\t* system -> 1
+        \n\t* ringer -> 2
+        \n\t* media -> 3
+        \n\t* alarm -> 4
+        \n\t* notificaton -> 5
+        \n\nmode:
+        \n\t* silent -> 0
+        \n\t* vibrate -> 1
+        \n\t* normal -> 2</string>
+    <string name="help_exit">Close I3 Launcher and reset the default launcher</string>
+
+    <!-- linux -->
+
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SUGGESTIONS>
+    <show_suggestions value="true"/>
+    <transparent_suggestions value="true"/>
+    <default_text_color value="#e0e0e0"/>
+    <default_bg_color value="#121212"/>
+    <apps_text_color value="#cfcfcf"/>
+    <apps_bg_color value="#121212"/>
+    <alias_text_color value="#d6d6d6"/>
+    <alias_bg_color value="#121212"/>
+    <cmd_text_color value="#e0e0e0"/>
+    <cmd_bg_color value="#121212"/>
+    <song_text_color value="#bfbfbf"/>
+    <song_bg_color value="#121212"/>
+    <contact_text_color value="#dcdcdc"/>
+    <contact_bg_color value="#121212"/>
+    <file_text_color value="#f0f0f0"/>
+    <file_bg_color value="#121212"/>
+    <suggest_alias_default value="false"/>
+    <suggest_appgp_default value="false"/>
+    <click_to_launch value="false"/>
+    <suggestions_size value="16"/>
+    <double_space_click_first_suggestion value="false"/>
+    <noinput_suggestions_order value="1"/>
+    <suggestions_order value="1(20)2(2)0(5)3(3)"/>
+    <noinput_min_command_priority value="5"/>
+    <suggestions_per_category value=""/>
+    <suggestions_deadline value="0.45"/>
+    <suggestions_algorithm value="13"/>
+    <suggestions_quickcompare_n value="3"/>
+    <hide_suggestions_when_empty value=""/>
+    <suggestions_spaces value="18,15,18,15"/>
+</SUGGESTIONS>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<NOTIFICATIONS>
+<app_notification_enabled_default value="true"/>
+<default_notification_color value="#D3D3D3"/>
+<notification_format value="%n %app :: %t1 %n %[50][#b8b8b8]title : %[50][white]text"/>
+<filter id="-1" value="null %nnull"/>
+<filter id="-1" value="%n %app :: %t1 %n null : null"/>
+<org.mozilla.firefox enabled="true"/>
+<com.spotify.music enabled="true"/>
+</NOTIFICATIONS>

@@ -1,0 +1,24 @@
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <style name="Custom.Solid" parent="Theme.AppCompat.NoActionBar">
+        <!-- app escuro e monocromatico: o sistema nao deve inverter nem escurecer as cores -->
+        <item name="android:forceDarkAllowed">false</item>
+        <!-- sem isso, areas transparentes (barra de navegacao) mostram o fundo branco padrao do tema -->
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:textColorHint">@color/hint_color</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+    </style>
+
+
+
+    <style name="ToolsBar">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">@integer/tools_view_weight</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+
+
+</resources>

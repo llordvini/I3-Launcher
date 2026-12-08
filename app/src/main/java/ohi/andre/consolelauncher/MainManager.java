@@ -1,0 +1,403 @@
+package ohi.andre.consolelauncher;
+
+import ohi.andre.consolelauncher.tuils.Palette;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.graphics.Color;
+import android.os.Parcelable;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import ohi.andre.consolelauncher.commands.Command;
+import ohi.andre.consolelauncher.commands.CommandGroup;
+import ohi.andre.consolelauncher.commands.CommandTuils;
+import ohi.andre.consolelauncher.commands.main.MainPack;
+import ohi.andre.consolelauncher.managers.AliasManager;
+import ohi.andre.consolelauncher.managers.AppsManager;
+import ohi.andre.consolelauncher.managers.TerminalManager;
+import ohi.andre.consolelauncher.managers.TimeManager;
+import ohi.andre.consolelauncher.managers.notifications.KeeperService;
+import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager;
+import ohi.andre.consolelauncher.managers.xml.options.Behavior;
+import ohi.andre.consolelauncher.managers.xml.options.Theme;
+import ohi.andre.consolelauncher.tuils.PrivateIOReceiver;
+import ohi.andre.consolelauncher.tuils.StoppableThread;
+import ohi.andre.consolelauncher.tuils.Tuils;
+import ohi.andre.consolelauncher.tuils.interfaces.CommandExecuter;
+
+/*Copyright Francesco Andreuzzi
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.*/
+
+public class MainManager {
+
+    public static String ACTION_EXEC = BuildConfig.APPLICATION_ID + ".main_exec";
+    public static String CMD = "cmd", NEED_WRITE_INPUT = "writeInput", ALIAS_NAME = "aliasName", PARCELABLE = "parcelable", CMD_COUNT = "cmdCount";
+
+    private final String COMMANDS_PKG = "ohi.andre.consolelauncher.commands.main.raw";
+
+    private CmdTrigger[] triggers = new CmdTrigger[] {
+            new GroupTrigger(),
+            new AliasTrigger(),
+            new TuiCommandTrigger(),
+            new AppTrigger()
+    };
+    private MainPack mainPack;
+
+    private LauncherActivity mContext;
+
+    private boolean showAliasValue;
+    private boolean showAppHistory;
+    private int aliasContentColor;
+
+    private String multipleCmdSeparator;
+
+    private AliasManager aliasManager;
+    private AppsManager appsManager;
+
+    private BroadcastReceiver receiver;
+
+    public static int commandCount = 0;
+
+    private boolean keeperServiceRunning;
+
+    protected MainManager(LauncherActivity c) {
+        mContext = c;
+
+        keeperServiceRunning = XMLPrefsManager.getBoolean(Behavior.tui_notification);
+
+        showAliasValue = XMLPrefsManager.getBoolean(Behavior.show_alias_content);
+        showAppHistory = XMLPrefsManager.getBoolean(Behavior.show_launch_history);
+        aliasContentColor = XMLPrefsManager.getColor(Theme.alias_content_color);
+
+        multipleCmdSeparator = XMLPrefsManager.get(Behavior.multiple_cmd_separator);
+
+        CommandGroup group = new CommandGroup(mContext, COMMANDS_PKG);
+
+        appsManager = new AppsManager(c);
+        aliasManager = new AliasManager(mContext);
+
+        mainPack = new MainPack(mContext, group, aliasManager, appsManager);
+
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(ACTION_EXEC);
+
+        receiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                String action = intent.getAction();
+                if (action.equals(ACTION_EXEC)) {
+                    String cmd = intent.getStringExtra(CMD);
+                    if (cmd == null) cmd = intent.getStringExtra(PrivateIOReceiver.TEXT);
+
+                    if (cmd == null) {
+                        return;
+                    }
+
+                    int cmdCount = intent.getIntExtra(CMD_COUNT, -1);
+                    if (cmdCount < commandCount) return;
+                    commandCount++;
+
+                    String aliasName = intent.getStringExtra(ALIAS_NAME);
+                    boolean needWriteInput = intent.getBooleanExtra(NEED_WRITE_INPUT, false);
+                    Parcelable p = intent.getParcelableExtra(PARCELABLE);
+
+                    if(needWriteInput) {
+                        Intent i = new Intent(PrivateIOReceiver.ACTION_INPUT);
+                        i.putExtra(PrivateIOReceiver.TEXT, cmd);
+                        LocalBroadcastManager.getInstance(context.getApplicationContext()).sendBroadcast(i);
+                    }
+
+                    if(p != null && p instanceof AppsManager.LaunchInfo) {
+                        onCommand(cmd, (AppsManager.LaunchInfo) p);
+                    } else {
+                        onCommand(cmd, aliasName);
+                    }
+                }
+            }
+        };
+
+        LocalBroadcastManager.getInstance(mContext.getApplicationContext()).registerReceiver(receiver, filter);
+    }
+
+    private void updateServices(String cmd) {
+
+        if(keeperServiceRunning) {
+            Intent i = new Intent(mContext, KeeperService.class);
+            i.putExtra(KeeperService.CMD_KEY, cmd);
+            i.putExtra(KeeperService.PATH_KEY, mainPack.currentDirectory.getAbsolutePath());
+            mContext.startService(i);
+        }
+    }
+
+    public void onCommand(String input, AppsManager.LaunchInfo launchInfo) {
+        if(launchInfo == null) {
+            onCommand(input, (String) null);
+            return;
+        }
+
+        updateServices(input);
+
+        if(launchInfo.unspacedLowercaseLabel.equals(Tuils.removeSpaces(Tuils.normalizeForMatch(input)))) {
+            performLaunch(mainPack, launchInfo, input);
+        } else {
+            onCommand(input, (String) null);
+        }
+    }
+
+    Pattern colorExtractor = Pattern.compile("(#[^(]{6})\\[([^\\)]*)\\]", Pattern.CASE_INSENSITIVE);
+
+//    command manager
+    public void onCommand(String input, String alias) {
+        input = Tuils.removeUnncesarySpaces(input);
+
+        if(alias == null) updateServices(input);
+
+        if(alias != null && showAliasValue) {
+           Tuils.sendOutput(aliasContentColor, mContext, aliasManager.formatLabel(alias, input));
+        }
+
+        String[] cmds;
+        if(multipleCmdSeparator.length() > 0) {
+            cmds = input.split(multipleCmdSeparator);
+        } else {
+            cmds = new String[] {input};
+        }
+
+        int[] colors = new int[cmds.length];
+        for(int c = 0; c < colors.length; c++) {
+            Matcher m = colorExtractor.matcher(cmds[c]);
+            if(m.matches()) {
+                try {
+                    colors[c] = Palette.parse(m.group(1));
+                    cmds[c] = m.group(2);
+                } catch (Exception e) {
+                    colors[c] = TerminalManager.NO_COLOR;
+                }
+            } else colors[c] = TerminalManager.NO_COLOR;
+        }
+
+        for(int c = 0; c < cmds.length; c++) {
+            mainPack.clear();
+            mainPack.commandColor = colors[c];
+
+            for (CmdTrigger trigger : triggers) {
+                boolean r;
+                try {
+                    r = trigger.trigger(mainPack, cmds[c]);
+                } catch (Exception e) {
+                    Tuils.sendOutput(mContext, Tuils.getStackTrace(e));
+                    break;
+                }
+                if (r) {
+                    break;
+                }
+            }
+        }
+    }
+
+    public void onLongBack() {
+        Tuils.sendInput(mContext, Tuils.EMPTYSTRING);
+    }
+
+    public void dispose() {
+        mainPack.dispose();
+    }
+
+    public void destroy() {
+        mainPack.destroy();
+
+        LocalBroadcastManager.getInstance(mContext.getApplicationContext()).unregisterReceiver(receiver);
+    }
+
+    public MainPack getMainPack() {
+        return mainPack;
+    }
+
+    public CommandExecuter executer() {
+        return (input, obj) -> {
+            AppsManager.LaunchInfo li = obj instanceof AppsManager.LaunchInfo ? (AppsManager.LaunchInfo) obj : null;
+
+            onCommand(input, li);
+        };
+    }
+
+//
+    String appFormat;
+    int outputColor;
+
+    Pattern pa = Pattern.compile("%a", Pattern.CASE_INSENSITIVE | Pattern.LITERAL);
+    Pattern pp = Pattern.compile("%p", Pattern.CASE_INSENSITIVE | Pattern.LITERAL);
+    Pattern pl = Pattern.compile("%l", Pattern.CASE_INSENSITIVE | Pattern.LITERAL);
+
+    public boolean performLaunch(MainPack mainPack, AppsManager.LaunchInfo i, String input) {
+        Intent intent = appsManager.getIntent(i);
+        if (intent == null) {
+            return false;
+        }
+
+        if(showAppHistory) {
+            if(appFormat == null) {
+                appFormat = XMLPrefsManager.get(Behavior.app_launch_format);
+                outputColor = XMLPrefsManager.getColor(Theme.output_color);
+            }
+
+            String a = new String(appFormat);
+            a = pa.matcher(a).replaceAll(Matcher.quoteReplacement(intent.getComponent().getClassName()));
+            a = pp.matcher(a).replaceAll(Matcher.quoteReplacement(intent.getComponent().getPackageName()));
+            a = pl.matcher(a).replaceAll(Matcher.quoteReplacement(i.publicLabel));
+            a = Tuils.patternNewline.matcher(a).replaceAll(Matcher.quoteReplacement(Tuils.NEWLINE));
+
+            SpannableString text = new SpannableString(a);
+            text.setSpan(new ForegroundColorSpan(outputColor), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            CharSequence s = TimeManager.instance.replace(text);
+
+            Tuils.sendOutput(mainPack, s, TerminalManager.CATEGORY_OUTPUT);
+        }
+
+        try {
+            mainPack.context.startActivity(intent);
+        } catch (android.content.ActivityNotFoundException e) {
+            // componente desatualizado (ex: troca de icone): tenta o launcher atual do pacote
+            Intent fallback = mainPack.context.getPackageManager().getLaunchIntentForPackage(intent.getComponent().getPackageName());
+            if (fallback == null) {
+                Tuils.sendOutput(mainPack.context, "Could not open: " + i.publicLabel);
+                return false;
+            }
+            fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            mainPack.context.startActivity(fallback);
+        }
+
+        return true;
+    }
+//
+
+    public interface CmdTrigger {
+        boolean trigger(MainPack info, String input) throws Exception;
+    }
+
+    private class AliasTrigger implements CmdTrigger {
+
+        @Override
+        public boolean trigger(MainPack info, String input) {
+            String alias[] = aliasManager.getAlias(input, true);
+
+            String aliasValue = alias[0];
+            if (alias[0] == null) {
+                return false;
+            }
+
+            String aliasName = alias[1];
+            String residual = alias[2];
+
+            aliasValue = aliasManager.format(aliasValue, residual);
+
+            onCommand(aliasValue, aliasName);
+
+            return true;
+        }
+    }
+
+    private class GroupTrigger implements CmdTrigger {
+
+        @Override
+        public boolean trigger(MainPack info, String input) throws Exception {
+            int index = input.indexOf(Tuils.SPACE);
+            String name;
+
+            if(index != -1) {
+                name = input.substring(0,index);
+                input = input.substring(index + 1);
+            } else {
+                name = input;
+                input = null;
+            }
+
+            List<? extends Group> appGroups = info.appsManager.groups;
+            if(appGroups != null) {
+                for(Group g : appGroups) {
+                    if(name.equals(g.name())) {
+                        if(input == null) {
+                            Tuils.sendOutput(mContext, AppsManager.AppUtils.printApps(AppsManager.AppUtils.labelList((List<AppsManager.LaunchInfo>) g.members(), false)));
+                            return true;
+                        } else {
+                            return g.use(mainPack, input);
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+    }
+
+    private class AppTrigger implements CmdTrigger {
+
+        @Override
+        public boolean trigger(MainPack info, String input) {
+            AppsManager.LaunchInfo i = appsManager.findLaunchInfoWithLabel(input, AppsManager.SHOWN_APPS);
+            return i != null && performLaunch(info, i, input);
+        }
+    }
+
+    private class TuiCommandTrigger implements CmdTrigger {
+
+        @Override
+        public boolean trigger(final MainPack info, final String input) throws Exception {
+
+            // "i3 calculator": se a frase inteira e o nome de um app, o app vence o comando
+            // (o comando "i3" nao pode roubar apps cujo nome comeca com "i3 ")
+            if(input.trim().contains(Tuils.SPACE) && appsManager.findLaunchInfoWithLabel(input, AppsManager.SHOWN_APPS) != null) {
+                return false;
+            }
+
+            final Command command = CommandTuils.parse(input, info);
+            if(command == null) return false;
+
+            mainPack.lastCommand = input;
+
+            new StoppableThread() {
+                @Override
+                public void run() {
+                    super.run();
+
+                    try {
+                        String output = command.exec(info);
+                        if(output != null) {
+                            Tuils.sendOutput(info, output, TerminalManager.CATEGORY_OUTPUT);
+                        }
+                    } catch (Exception e) {
+                        Tuils.sendOutput(mContext, Tuils.getStackTrace(e));
+                        Tuils.log(e);
+                    }
+                }
+            }.start();
+
+            return true;
+        }
+    }
+
+    public interface Group {
+        List<? extends Object> members();
+        boolean use(MainPack mainPack, String input);
+        String name();
+    }
+}
