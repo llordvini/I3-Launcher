@@ -4,6 +4,27 @@ A minimal, terminal-style launcher for Android: type an app name or a command.
 
 I3 Launcher is a slimmed-down fork of [T-UI ConsoleLauncher](https://github.com/fandreuz/TUI-ConsoleLauncher) by **Francesco Andreuzzi**. The name is inspired by [i3](https://i3wm.org), a tiling window manager for Linux, and the icon is its logo placed on a black background (see [Logo](#logo)). This project is not affiliated with or endorsed by either project.
 
+## Screenshots
+
+<p align="center">
+  <img src="screenshots/i3-launcher-icon.png" width="100" alt="I3 Launcher icon">
+</p>
+
+<table align="center">
+  <tr>
+    <th>Default</th>
+    <th>Light UI + wallpaper</th>
+    <th>Dark UI + wallpaper</th>
+  </tr>
+  <tr>
+    <td><img src="screenshots/default.png" width="250" alt="Default interface"></td>
+    <td><img src="screenshots/ui-light.png" width="250" alt="Light UI with wallpaper"></td>
+    <td><img src="screenshots/ui-dark.png" width="250" alt="Dark UI with wallpaper"></td>
+  </tr>
+</table>
+
+
+
 ## Project status
 
 Considered **final**. It is not perfect, but it works. No further updates are planned.
@@ -67,26 +88,6 @@ The APK is written to `app/build/outputs/apk/release/app-release.apk`. The relea
 ## Logo
 
 Adapted from the [i3 logo](https://github.com/i3/i3/blob/next/logo.svg) by steckdenis, with contributions by yellowiscool and farvardin, licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Changes: white version on a black background. The adapted icons are shared under the same license.
-
-
-## Screenshots
-
-<p align="center">
-  <img src="screenshots/i3-launcher-icon.png" width="100" alt="I3 Launcher icon">
-</p>
-
-<table align="center">
-  <tr>
-    <th>Default</th>
-    <th>Light UI + wallpaper</th>
-    <th>Dark UI + wallpaper</th>
-  </tr>
-  <tr>
-    <td><img src="screenshots/default.png" width="250" alt="Default interface"></td>
-    <td><img src="screenshots/ui-light.png" width="250" alt="Light UI with wallpaper"></td>
-    <td><img src="screenshots/ui-dark.png" width="250" alt="Dark UI with wallpaper"></td>
-  </tr>
-</table>
 
 
 ## License
