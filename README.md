@@ -27,7 +27,7 @@ I3 Launcher is a slimmed-down fork of [T-UI ConsoleLauncher](https://github.com/
 
 ## Project status
 
-Considered **final**. It is not perfect, but it works. No further updates are planned.
+Feature complete. This is a personal project that I use myself: no new features are planned, but I may fix it if a newer Android version breaks something. No schedule or support is guaranteed.
 
 ## Install
 
